@@ -21,9 +21,15 @@ public class Drivetrain {
     private static final double WHEEL_DIAMETER_IN = 3.0; // REV Mecanum Wheel (75-78mm)
     private static final double GEAR_RATIO = 18.93; // REV Robotics UltraPlanetary 5:1 + 4:1
     private static final double TICKS_PER_INCH = (TICKS_PER_REV * GEAR_RATIO) / (WHEEL_DIAMETER_IN * Math.PI);
+    private static final double TICKS_PER_DEGREE = ((Math.PI * WHEEL_DIAMETER_IN) / 360) * TICKS_PER_INCH;
 
     private static final double HEADING_KP = 0.02;
-    
+
+    private static final double TURN_KP = 0.01;
+    private static final double TURN_TOLERANCE_DEG = 1.0;
+
+    private static final double MIN_POWER = 0.1;
+
     private DcMotor frontLeft;
     private DcMotor frontRight;
     private DcMotor backLeft;
@@ -62,7 +68,7 @@ public class Drivetrain {
         drive(0, 0, 0);
     }
 
-    public void driveInches(Direction direction, double inches, double speed, java.util.function.BooleanSupplier isActive) {
+    public void driveInches(Direction direction, double inches, double speed, BooleanSupplier isActive) {
         setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         int ticks = (int) Math.round(inches * TICKS_PER_INCH);
@@ -97,14 +103,43 @@ public class Drivetrain {
             double error = AngleUnit.normalizeDegrees(targetHeading - currentHeading);
             double correction = error * HEADING_KP;
 
-            frontLeft.setPower(Range.clip(speed - (correction * flSign), 0.05, 1.0));
-            backLeft.setPower(Range.clip(speed - (correction * blSign), 0.05, 1.0));
-            frontRight.setPower(Range.clip(speed + (correction * frSign), 0.05, 1.0));
-            backRight.setPower(Range.clip(speed + (correction * brSign), 0.05, 1.0));
+            frontLeft.setPower(speed - (correction * flSign));
+            backLeft.setPower(speed - (correction * blSign));
+            frontRight.setPower(speed + (correction * frSign));
+            backRight.setPower(speed + (correction * brSign));
         }
 
         stop();
         setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+    }
+
+    public void turnDegrees(Direction direction, double degrees, double speed, BooleanSupplier isActive) {
+        double targetHeading = 0;
+        int flSign = 0, frSign = 0, blSign = 0, brSign = 0;
+        if (direction == Direction.LEFT) {
+            targetHeading = AngleUnit.normalizeDegrees(getHeading() + degrees);
+            flSign = -1; frSign = 1; blSign = -1; brSign = 1;
+        } else if (direction == Direction.RIGHT) {
+            targetHeading = AngleUnit.normalizeDegrees(getHeading() - degrees);
+            flSign = 1; frSign = -1; blSign = 1; brSign = -1;
+        }
+
+        while (isActive.getAsBoolean()) {
+            double error = Math.abs(AngleUnit.normalizeDegrees(targetHeading - getHeading()));
+
+            if (error <= TURN_TOLERANCE_DEG) {
+                break;
+            }
+
+            double power = Range.clip(error * TURN_KP, MIN_POWER, speed);
+
+            frontLeft.setPower(power * flSign);
+            backLeft.setPower(power * blSign);
+            frontRight.setPower(power * frSign);
+            backRight.setPower(power * brSign);
+        }
+
+        stop();
     }
 
     private void setMode(DcMotor.RunMode mode) {
