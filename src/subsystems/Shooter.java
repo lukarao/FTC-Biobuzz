@@ -1,5 +1,5 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-public class Intake {
-    // TODO: Intake
+public class Shooter {
+    // TODO: Shooter
 }
