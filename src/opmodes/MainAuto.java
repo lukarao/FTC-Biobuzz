@@ -8,20 +8,12 @@ import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 public class MainAuto extends LinearOpMode {
     @Override
     public void runOpMode() {
-        Drivetrain drivetrain = new Drivetrain(hardwareMap);
+        Drivetrain drivetrain = new Drivetrain(hardwareMap, this::opModeIsActive);
 
         waitForStart();
 
         if (opModeIsActive()) {
-            drivetrain.turnDegrees(Drivetrain.Direction.LEFT, 90.0, 0.5, this::opModeIsActive);
-
-            /*drivetrain.driveInches(Drivetrain.Direction.FORWARD, 24.0, 0.5, this::opModeIsActive);
-            sleep(500);
-            drivetrain.driveInches(Drivetrain.Direction.RIGHT, 24.0, 0.5, this::opModeIsActive);
-            sleep(500);
-            drivetrain.driveInches(Drivetrain.Direction.BACKWARD, 24.0, 0.5, this::opModeIsActive);
-            sleep(500);
-            drivetrain.driveInches(Drivetrain.Direction.LEFT, 24.0, 0.5, this::opModeIsActive);*/
+            // TODO: add auto sequence
         }
     }
 }

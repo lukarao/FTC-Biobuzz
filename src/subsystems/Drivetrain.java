@@ -30,13 +30,15 @@ public class Drivetrain {
 
     private static final double MIN_POWER = 0.1;
 
-    private DcMotor frontLeft;
-    private DcMotor frontRight;
-    private DcMotor backLeft;
-    private DcMotor backRight;
-    private IMU imu;
+    private final DcMotor frontLeft;
+    private final DcMotor frontRight;
+    private final DcMotor backLeft;
+    private final DcMotor backRight;
+    private final IMU imu;
 
-    public Drivetrain(HardwareMap hardwareMap) {
+    private final BooleanSupplier isActive;
+
+    public Drivetrain(HardwareMap hardwareMap, BooleanSupplier isActive) {
         frontLeft = hardwareMap.dcMotor.get("frontLeft");
         frontRight = hardwareMap.dcMotor.get("frontRight");
         backLeft = hardwareMap.dcMotor.get("backLeft");
@@ -54,6 +56,8 @@ public class Drivetrain {
             RevHubOrientationOnRobot.LogoFacingDirection.UP,
             RevHubOrientationOnRobot.UsbFacingDirection.FORWARD
         )));
+
+        this.isActive = isActive;
     }
 
     public void drive(double y, double x, double rx) {
@@ -68,7 +72,7 @@ public class Drivetrain {
         drive(0, 0, 0);
     }
 
-    public void driveInches(Direction direction, double inches, double speed, BooleanSupplier isActive) {
+    public void driveInches(Direction direction, double inches, double speed) {
         setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         int ticks = (int) Math.round(inches * TICKS_PER_INCH);
@@ -113,7 +117,7 @@ public class Drivetrain {
         setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }
 
-    public void turnDegrees(Direction direction, double degrees, double speed, BooleanSupplier isActive) {
+    public void turnDegrees(Direction direction, double degrees, double speed) {
         double targetHeading = 0;
         int flSign = 0, frSign = 0, blSign = 0, brSign = 0;
         if (direction == Direction.LEFT) {
